@@ -327,6 +327,13 @@ describe('the chat on screen stays read for the other devices', () => {
     expect(writes()).toEqual([false])
   })
 
+  it('reads a bot chat marked unread elsewhere that a tab opened under its registry id', () => {
+    setHiddenChatReadRows('bots', [botChat({ id: 'bot-tip', lastReadAt: 0, otherIds: [id], unread: true })])
+    requestSessionResume(id, ops)
+    setSelectedStoredSessionId(id)
+    expect(patch.mock.calls).toEqual([['bot-tip', false, ops]])
+  })
+
   it("leaves a bot chat's reply unread while the window is in the background", () => {
     vi.mocked(document.hasFocus).mockReturnValue(false)
     requestSessionResume(id, ops)
