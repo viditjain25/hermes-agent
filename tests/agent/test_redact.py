@@ -318,6 +318,24 @@ class TestBareSecretEnvSuffixes:
         assert "opaqueValue" not in result
         assert "username=bob" in result
 
+    @pytest.mark.parametrize(
+        "cmd",
+        [
+            "API_KEY= rm -rf build",
+            "API_KEY= ./deploy.sh --prod",
+            "API_KEY=\nrm -rf build",
+            "API_KEY='' rm -rf build",
+            'API_KEY="" rm -rf build',
+            "api_key= rm -rf build",
+            "api_key='' rm -rf build",
+        ],
+    )
+    def test_empty_shell_env_assignment_preserves_following_command(self, cmd):
+        from agent.redact import redact_approval_display
+
+        assert redact_sensitive_text(cmd, force=True) == cmd
+        assert redact_approval_display(cmd, force=True) == cmd
+
 
 class TestControlCharSplitTokens:
     """Tokens split by control/zero-width chars must still mask — #77484."""
